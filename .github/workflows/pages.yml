@@ -33,7 +33,7 @@ jobs:
           test -f index.html
           test -f manifest.webmanifest
           test -f sw.js
-          test "$(ls js/t-*.js | wc -l)" -eq 15
+          test "$(cat js/t-*.js | grep -c 'B.tool({')" -eq 15   # 15 calculators, in 14 files
           node tests/math.test.js
       - uses: actions/upload-pages-artifact@v3
         with:
