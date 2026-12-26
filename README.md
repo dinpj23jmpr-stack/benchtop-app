@@ -10,7 +10,8 @@ qPCR (efficiency, ΔΔCt) · **BCA protein assay** (replicates, curve fit, dilut
 loading, working reagent) · protein properties & A₂₈₀ · cells & cultures · centrifuge rpm ↔ ×g
 · bench timers.
 
-**The app itself: <https://dinpj23jmpr-stack.github.io/benchtop-app/>** — open it on a phone or a computer, and use *Install app* in
+**The app itself: <https://dinpj23jmpr-stack.github.io/benchtop-app/>** (served by GitHub Pages
+straight from this branch: *Settings → Pages → Deploy from a branch → `main` / `/ (root)`*) — open it on a phone or a computer, and use *Install app* in
 the top bar to put it on the Home Screen or the desktop. It works with no connection after that.
 
 **Installing it, and giving it to someone: [INSTALL.md](INSTALL.md).**

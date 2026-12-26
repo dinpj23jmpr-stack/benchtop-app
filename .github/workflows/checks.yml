@@ -1,0 +1,28 @@
+# Runs on every push: the calculations must be right and the app must be complete.
+# Publishing is handled by GitHub Pages itself, straight from the main branch
+# (Settings -> Pages -> Deploy from a branch -> main / root).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: The app is complete
+        run: |
+          test -f index.html
+          test -f manifest.webmanifest
+          test -f sw.js
+          test -f .nojekyll
+          test "$(cat js/t-*.js | grep -c 'B.tool({')" -eq 15   # 15 calculators, in 14 files
+      - name: The calculations are right
+        run: node tests/math.test.js
