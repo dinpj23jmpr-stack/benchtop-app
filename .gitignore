@@ -17,3 +17,7 @@ dist/*.dmg
 # the APK is published from dist/ instead
 android/Benchtop.apk
 android/*.idsig
+
+# recording scratch
+promo/raw/
+promo/frames/
