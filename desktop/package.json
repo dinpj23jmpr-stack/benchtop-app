@@ -1,0 +1,58 @@
+{
+  "name": "benchtop",
+  "productName": "Benchtop",
+  "version": "1.0.0",
+  "description": "Biology lab calculators in one offline app",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node prepare.js && electron .",
+    "smoke": "node prepare.js && xvfb-run -a electron . --no-sandbox --smoke-test",
+    "dist": "node prepare.js && electron-builder",
+    "dist:dir": "node prepare.js && electron-builder --dir"
+  },
+  "build": {
+    "appId": "app.benchtop.labcalculators",
+    "productName": "Benchtop",
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "app/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "icon": "app/icons/icon-1024.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "icon": "app/icons/icon-512.png"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Benchtop</title>
+<meta name="claude:search" content="Benchtop is a set of molecular biology lab calculators in one app: molarity and concentration conversion, dilutions, buffer recipes, primer Tm and annealing temperature, PCR cycling programs and master mixes, BCA protein assay standard curves with dilution factors, restriction digests, ligation and assembly, qPCR and bench timers. A red top bar, a tool list on the left and white calculator cards with dark result panels. Works offline like a pocket lab handbook.">
+<meta name="description" content="Offline molecular biology lab calculators: molarity, dilutions, buffers, primer Tm, PCR, BCA assay, digests, qPCR, timers.">
+<meta name="theme-color" content="#b3202f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Benchtop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications"]}</script>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="brand" id="home" type="button" aria-label="Benchtop home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/><g fill="none" stroke="#b3202f" stroke-width="4.2" stroke-linecap="round"><path d="M14 8C14 20 50 20 50 32S14 44 14 56"/><path d="M50 8C50 20 14 20 14 32S50 44 50 56"/></g><g stroke="#b3202f" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M20 14h24M20 26h24M20 38h24M20 50h24" transform="translate(0 0)"/></g></svg>
+      <span class="nm">Benchtop</span>
+    </button>
+    <div class="search">
+      <label class="sr" for="q">Find a calculator</label>
+      <input id="q" type="search" placeholder="Find a calculator…" autocomplete="off" data-keep="0" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <button class="hbtn inst" id="instBtn" type="button" hidden>Install app</button>
+    <button class="hbtn" id="aboutBtn" type="button">About</button>
+    <claude-header></claude-header>
+  </header>
+  <div class="shell">
+    <nav class="side" id="nav" aria-label="Calculators"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+<dialog id="about"></dialog>
+<dialog id="howto"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/math.js"></script>
+<script src="js/core.js"></script>
+<script src="js/t-conc.js"></script>
+<script src="js/t-dilute.js"></script>
+<script src="js/t-buffers.js"></script>
+<script src="js/t-tm.js"></script>
+<script src="js/t-pcr.js"></script>
+<script src="js/t-seq.js"></script>
+<script src="js/t-digest.js"></script>
+<script src="js/t-ligation.js"></script>
+<script src="js/t-na.js"></script>
+<script src="js/t-bca.js"></script>
+<script src="js/t-protein.js"></script>
+<script src="js/t-cells.js"></script>
+<script src="js/t-qpcr.js"></script>
+<script src="js/t-bench.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

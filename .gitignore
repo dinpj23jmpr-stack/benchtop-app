@@ -1,0 +1,19 @@
+# build output and tooling, not source
+desktop/node_modules/
+desktop/app/
+desktop/release/
+android/build/
+android/libs/*.jar
+tests/shots/
+
+# the app's signing key: whoever has it can sign updates to the Android app — never publish it
+android/keystore/
+
+# big installers (GitHub limits files to 100 MB); rebuild them with the scripts in README.md
+dist/*.zip
+dist/*.exe
+dist/*.dmg
+
+# the APK is published from dist/ instead
+android/Benchtop.apk
+android/*.idsig

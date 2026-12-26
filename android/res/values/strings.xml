@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Benchtop</string>
+    <string name="channel_name">Bench timers</string>
+    <string name="channel_desc">Tells you when an incubation, wash or spin is finished.</string>
+</resources>
