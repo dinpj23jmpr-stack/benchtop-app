@@ -1,20 +1,19 @@
 // Turns the checked script into one clean audio file per line, then measures them.
 // Line starts and ends are exact (measured). Word times inside a line are exact only when the
-// voice service returns them; otherwise the line's real length is shared out by word weight.
+// voice service returns them; otherwise words are spread by weight between the pauses really heard.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SKILL, captions, weight, expandRepeat, width } from './thai.mjs';
 import { hash, PACE } from './check.mjs';
+import { listen, cut, anchors, readAloud, recordings } from './record.mjs';
 
 const ff = (...a) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...a]);
 export const seconds = f => +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim();
 // Trim the silence at both ends so a line starts on its first sound. 48 kHz mono.
 const TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse';
 const clean = (src, out, trim = true) => ff('-i', src, '-af', (trim ? TRIM + ',' : '') + 'aresample=48000', '-ac', '1', out);
-const AUDIO = ['wav', 'mp3', 'm4a', 'aac', 'ogg', 'flac'];
-const find = (dir, name) => AUDIO.map(e => path.join(dir, `${name}.${e}`)).find(f => fs.existsSync(f));
 
 /* ---------- engines: each returns { file, chars? } for one line ---------- */
 
@@ -78,34 +77,36 @@ function offline(jobs, cfg) {
   for (const j of jobs) { clean(j.out + '.raw.wav', j.out); fs.rmSync(j.out + '.raw.wav'); }
 }
 
-/* Your own recording, or an export from any voice tool. One file per line (l1.mp3, l2.mp3 …),
-   or one file called full.* that is cut at its longest pauses. */
+/* Your own recording, or an export from any voice tool. One recording of the whole script under any name,
+   one file per line (l1.m4a, l2.m4a …), or both: a line file replaces that line, so a slip needs only one retake. */
+const EDGE = 'afade=t=in:d=0.012,areverse,afade=t=in:d=0.03,areverse';
+function tidy(src, out) {                                            // even level, no rumble, less room hiss
+  const a = listen(src), snr = a.speech - a.noise, gain = -20 - a.speech;
+  ff('-i', src, '-vn', '-af', `highpass=f=75,volume=${gain.toFixed(1)}dB` + (snr < 48 ? `,afftdn=nr=${snr < 25 ? 14 : 10}:nf=${Math.max(-80, Math.min(-20, a.noise + gain)).toFixed(0)}` : '') + ',aresample=48000', '-ac', '1', out);
+  const name = path.basename(src);
+  if (a.clipped > 2e-4) console.log(`! ${name}: distorted in places, recorded too loud or too close. Hold the phone a hand's width further away.`);
+  if (snr < 18) console.log(`! ${name}: a lot of background noise (speech is only ${snr.toFixed(0)} dB above it). Try a smaller, softer room, with the fan and air conditioner off.`);
+  return a;
+}
 function fromFiles(script, dir, vdir) {
   const src = path.join(dir, 'voice-in'); fs.mkdirSync(src, { recursive: true });
-  const L = script.lines;
-  if (L.every(l => find(src, l.id))) { for (const l of L) clean(find(src, l.id), path.join(vdir, l.id + '.wav')); return; }
-  const full = find(src, 'full');
-  if (!full) {
-    fs.writeFileSync(path.join(src, 'say.txt'), L.map(l => l.say).join('\n\n') + '\n');
-    const missing = L.filter(l => !find(src, l.id)).map(l => l.id).join(', ');
-    throw new Error(`No recording yet. The text to read is in ${path.join(src, 'say.txt')}.\nPut the audio in ${src} as full.mp3 (leave about a second of silence between paragraphs) or one file per line (missing: ${missing}).`);
+  const L = script.lines, all = recordings(src), own = new Map(L.map(l => [l.id, all.find(f => path.parse(f).name.toLowerCase() === l.id.toLowerCase())]).filter(x => x[1]));
+  const rest = all.filter(f => ![...own.values()].includes(f)), full = rest.find(f => /^full\./i.test(f)) || (rest.length === 1 ? rest[0] : null), missing = L.filter(l => !own.has(l.id));
+  if (rest.length > 1 && !full) throw new Error(`Several recordings in ${src}: ${rest.join(', ')}. Keep the one to use, or name it full.`);
+  if (missing.length && !full) {
+    fs.writeFileSync(path.join(src, 'read-aloud.txt'), readAloud(L));
+    throw new Error(`No recording yet. The text to read is in ${path.join(src, 'read-aloud.txt')}.\nPut the recording in ${src}: one file of the whole script, any name, or one file per line (missing: ${missing.map(l => l.id).join(', ')}).`);
   }
-  const log = spawnSync('ffmpeg', ['-hide_banner', '-i', full, '-af', 'silencedetect=noise=-38dB:d=0.18', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
-  const st = [...log.matchAll(/silence_start: (-?[\d.]+)/g)].map(m => +m[1]), en = [...log.matchAll(/silence_end: ([\d.]+)/g)].map(m => +m[1]);
-  const total = seconds(full);
-  const gaps = st.map((a, i) => ({ a: Math.max(0, a), b: en[i] ?? total })).filter(g => g.a > 0.05 && g.b < total - 0.05);
-  if (gaps.length < L.length - 1) throw new Error(`Found ${gaps.length + 1} spoken parts in ${path.basename(full)} but the script has ${L.length} lines. Leave a longer pause between lines, or export one file per line.`);
-  const cuts = gaps.sort((x, y) => (y.b - y.a) - (x.b - x.a)).slice(0, L.length - 1).map(g => (g.a + g.b) / 2).sort((x, y) => x - y);
-  const edge = [0, ...cuts, total];
-  L.forEach((l, i) => {
-    const part = path.join(vdir, l.id + '.part.wav');
-    ff('-ss', String(edge[i]), '-to', String(edge[i + 1]), '-i', full, part);
-    clean(part, path.join(vdir, l.id + '.wav')); fs.rmSync(part);
-  });
-  // a cut in the wrong place shows up as one line far faster and its neighbour far slower than the rest
-  const rate = L.map(l => width(l.say) / seconds(path.join(vdir, l.id + '.wav')));
-  const mid = [...rate].sort((a, b) => a - b)[rate.length >> 1];
-  L.forEach((l, i) => { if (rate[i] > mid * 1.7 || rate[i] < mid / 1.7) console.log(`! ${l.id}: speaking speed is far from the other lines. Listen to ${l.id}.wav: the cut may be in the wrong place.`); });
+  const speed = {}, slice = (from, a, b, id) => ff('-i', from, '-af', `atrim=${Math.max(0, a - .06).toFixed(3)}:${(b + .1).toFixed(3)},asetpts=PTS-STARTPTS,${EDGE}`, '-ac', '1', path.join(vdir, id + '.wav'));
+  if (full && missing.length) {
+    const t = path.join(vdir, '_full.wav'); tidy(path.join(src, full), t); const c = cut(listen(t).runs, L);
+    for (const x of c) { speed[x.id] = x.speed; if (!own.has(x.id)) slice(t, x.t0, x.t1, x.id); } fs.rmSync(t);
+  }
+  for (const [id, f] of own) { const t = path.join(vdir, '_one.wav'); tidy(path.join(src, f), t); const r = listen(t).runs; slice(t, r[0][0], r.at(-1)[1], id); speed[id] = width(L.find(l => l.id === id).say) / r.reduce((a, x) => a + x[1] - x[0], 0); fs.rmSync(t); }
+  // a cut in the wrong place, or a line that was skipped or read twice, shows up as an odd speaking speed
+  const mid = Object.values(speed).sort((a, b) => a - b)[L.length >> 1];
+  for (const l of L) if (speed[l.id] > mid * 1.45 || speed[l.id] < mid / 1.45) console.log(`! ${l.id}: read ${speed[l.id] > mid ? 'much faster' : 'much slower'} than the rest. Words or a whole line may be missing or read twice, and then the lines next to it are cut wrongly too. Listen to ${path.join(vdir, l.id + '.wav')} before going on`);
+  console.log(`${full && missing.length ? `${full} cut into ${L.length} lines` : `${L.length} line files`}${full && own.size ? `, ${[...own.keys()].join(', ')} replaced by ${own.size > 1 ? 'their' : 'its'} own file` : ''}`);
 }
 
 /* ---------- build ---------- */
@@ -145,8 +146,8 @@ function build(dir, script, cfg, meta) {
     if (ch?.c?.length) {                                 // real times: walk the spoken characters in step with the shown words
       const cw = ch.c.map(c => weight(c)), cs = cw.reduce((a, b) => a + b, 0), acc = [0]; cw.forEach(x => acc.push(acc.at(-1) + x / cs));
       at = f => { let i = 0; while (i < cw.length - 1 && acc[i + 1] < f) i++; const k = (f - acc[i]) / (acc[i + 1] - acc[i] || 1); return ch.t0[i] + (ch.t1[i] - ch.t0[i]) * Math.min(1, Math.max(0, k)); };
-    } else at = f => f * d;
-    let run = 0; const timed = caps.map(c => c.map(w => { const a = at(run / sum); run += weight(w); return { w, t0: +(t + a).toFixed(3), t1: +(t + at(run / sum)).toFixed(3) }; }));
+    } else at = meta.engine === 'none' ? f => f * d : anchors(file, l.show);
+    let run = 0; const timed = caps.map(c => c.map(w => { const a = at(run / sum, 'start'); run += weight(w); return { w, t0: +(t + a).toFixed(3), t1: +(t + at(run / sum, 'end')).toFixed(3) }; }));
     lines.push({ id: l.id, scene: l.scene, cite: l.cite ?? null, t0: +t.toFixed(3), t1: +(t + d).toFixed(3), caps: timed });
     parts.push({ file, d, gap: l.pause ?? 0.15 });
     t += d + (l.pause ?? 0.15);

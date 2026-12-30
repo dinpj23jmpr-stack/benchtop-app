@@ -17,7 +17,8 @@ read the stage's file when you get there, not before.
 | 5 Learn | analytics, remake or lesson | `references/5-learn.md` | `lessons.md`, which stage 1 reads tomorrow |
 
 Start where the request starts. "ทำคลิปเรื่อง X" already has its topic: go to stage 2. "What should I
-post?" starts at 1. "How did it do?" is stage 5.
+post?" starts at 1. "How did it do?" is stage 5. An audio file from the owner is the recording for the latest reel
+without one: go to "The owner's own recording" in `references/3-make.md`.
 
 ## Three rules that hold in every stage
 
@@ -75,6 +76,7 @@ sure of, and the one decision you need. Send the video itself, not a path to it.
 
 Only set this up when asked. The source workflow starts at 06:00 and posts at 19:00. With a scheduled task,
 use a fresh session each morning, Bangkok time, and a prompt that stands alone, for example: "Use the
-thai-bio-reels skill on the workspace in <repo>. Do stages 5, 1, 2 and 3. Commit. Then send me the video,
-cover, caption and fact list and ask whether to post. Do not post." Posting stays a separate step that
-follows a yes.
+thai-bio-reels skill on the workspace in <repo>. Do stages 5, 1 and 2, draw the scenes against a silent
+voice, and commit. Then send me the text to read aloud and the fact list." The owner records and sends the audio; the
+reel is finished and shown for a yes. With a machine voice, the morning run can go as far as the finished video.
+Posting stays a separate step that follows a yes.

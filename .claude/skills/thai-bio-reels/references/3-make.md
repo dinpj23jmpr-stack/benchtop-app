@@ -22,15 +22,35 @@ reel around those. A new style is a reason to tell the owner, since it makes res
 
 | Engine | What it needs | Notes |
 |---|---|---|
-| `files` | the owner's recording or an export from their voice tool | Best for a page whose voice people know. Without audio it writes `voice-in/say.txt` to read from. Put back `full.mp3` with about a second between paragraphs, or `l1.mp3`, `l2.mp3`… |
+| `files` | the owner's own recording, or an export from their voice tool | **The default.** See below |
 | `google` | a Google Cloud Text-to-Speech key (`GOOGLE_TTS_KEY`, or injected by the environment) | Picks a Thai voice from the live list and prints the choices |
 | `elevenlabs` | `ELEVENLABS_API_KEY` and `voice.elevenlabs.voice_id` | Returns real character times. Check that the chosen model speaks Thai well before relying on it |
 | `offline` | nothing; downloads about 108 MB once | **Draft only.** Robotic, and its licence (CC BY-NC 4.0) does not allow a page that earns money |
 | `none` | nothing | Silence of about the right length, for drawing first |
 
+### The owner's own recording
+
+1. **Ask for it as soon as stage 2 passes**, not after the drawings. Run `voice <reel>`: with no recording it writes `voice-in/read-aloud.txt`.
+   Paste that text into the chat, numbered, ready to read from a phone, with the two words most likely to be mispronounced and how to say them.
+2. **Do not wait idle.** Run `voice <reel> --engine none` and draw the scenes against the silent version. Cues tied to spoken words move to the
+   right place by themselves when the real voice arrives. Cues written as plain seconds do not, so look at those again.
+3. **Take what they send.** Any audio or video format and any file name: put it in the reel's `voice-in/` and run `voice <reel> --engine files`. It
+   evens the level, lowers hum and hiss, cuts the recording into lines by expected length and pauses, and places captions on the real pauses.
+4. **One slip, one line.** They read on after a mistake and send only that line again: save it as `l4.m4a` beside the full take, and it replaces line 4.
+5. **Read every `!` it prints.** "Much faster" or "much slower" usually means a skipped or repeated line, and the lines beside it are then cut wrongly
+   too. Ask for that line again. Do not render over a warning.
+6. **If they changed the wording**, the captions no longer match and the fact check no longer covers what is said. Change `show` and `say` to what they
+   said, run `check` again, then `voice`.
+
+Recording advice worth passing on once: a small room with soft things in it, fan and air conditioner off, phone a hand's width from the mouth and slightly
+to the side, about a second of silence between the numbered lines, and the energy of telling a friend. The recording is processed on this machine
+only. Their voice goes in the reel folder: do not commit `voice-in/` or `build/` to a public repository.
+
+### All engines
+
 Use a cloned voice only if it is the owner's own or they have that person's permission. Never ask for a key in chat.
-Line starts and ends are measured from the audio. Word times inside a line are estimated from word length unless the
-service returns them, so long lines drift the most: another reason to keep lines short.
+Line starts and ends are measured from the audio. Inside a line, words are spread between the pauses really heard, unless the service returns
+exact times. A phrase run into the next one without a breath can be a few tenths of a second off: shorter lines, or a small pause, fix it.
 
 You cannot hear the result. Say so, and ask the owner to listen for the words you are least sure of; name them.
 
