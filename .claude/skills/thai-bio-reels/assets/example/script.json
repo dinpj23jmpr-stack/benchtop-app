@@ -1,0 +1,29 @@
+{
+ "id": "example-onion",
+ "topic": "ทำไมหั่นหัวหอมแล้วน้ำตาไหล",
+ "style": "paper",
+ "seconds": 35,
+ "title": "หั่นหัวหอม|ทำไมน้ำตาไหล?",
+ "keep": ["หัวหอม", "น้ำตา", "แสบตา", "เข้าครัว"],
+ "hook": { "type": "question", "from": "original" },
+ "lines": [
+  { "id": "l1", "kind": "hook", "scene": "s1", "show": "หั่นหัวหอมทีไร | ทำไมน้ำตาไหล?", "say": "หั่นหัวหอมทีไร ทำไมน้ำตาไหล", "claims": [] },
+  { "id": "l2", "kind": "fact", "scene": "s2", "show": "เพราะหัวหอม | กำลังป้องกันตัวเองครับ", "say": "เพราะหัวหอม กำลังป้องกันตัวเองครับ", "claims": ["c1"] },
+  { "id": "l3", "kind": "fact", "scene": "s3", "show": "ในเซลล์หัวหอม | เอนไซม์ส่วนหนึ่ง | ถูกขังไว้ในแวคิวโอล", "say": "ในเซลล์หัวหอม เอนไซม์ส่วนหนึ่ง ถูกขังไว้ในแวคิวโอล", "claims": ["c2"] },
+  { "id": "l4", "kind": "fact", "scene": "s4", "show": "พอมีดตัดจนเซลล์แตก | เอนไซม์ก็หลุดออกมา | เจอกับสารตั้งต้น", "say": "พอมีดตัดจนเซลล์แตก เอนไซม์ก็หลุดออกมา เจอกับสารตั้งต้น", "claims": ["c2"] },
+  { "id": "l5", "kind": "fact", "scene": "s5", "show": "แล้วเอนไซม์ตัวที่สอง | ก็เปลี่ยนมัน | เป็นสารระเหยแสบตา", "say": "แล้วเอนไซม์ตัวที่สอง ก็เปลี่ยนมัน เป็นสารระเหยแสบตา", "claims": ["c3"] },
+  { "id": "l6", "kind": "fact", "scene": "s6", "show": "สารนี้ลอยไปโดนกระจกตา | ปลายประสาทเลยส่งสัญญาณ", "say": "สารนี้ลอยไปโดนกระจกตา ปลายประสาทเลยส่งสัญญาณ", "claims": ["c3", "c4"] },
+  { "id": "l7", "kind": "fact", "scene": "s7", "show": "ต่อมน้ำตาจึงปล่อยน้ำตา | ออกมาเอง | ไม่ได้เศร้าเลยสักนิด", "say": "ต่อมน้ำตาจึงปล่อยน้ำตา ออกมาเอง ไม่ได้เศร้าเลยสักนิด", "claims": ["c4"] },
+  { "id": "l8", "kind": "fact", "scene": "s8", "show": "อยากให้ละอองกระเด็นน้อยลง | ใช้มีดคมๆ | แล้วหั่นช้าๆ ครับ", "say": "อยากให้ละอองกระเด็นน้อยลง ใช้มีดคมๆ แล้วหั่นช้าๆ ครับ", "claims": ["c5"] },
+  { "id": "l9", "kind": "cta", "scene": "s9", "show": "เซฟไว้ | ก่อนเข้าครัวครั้งหน้านะครับ", "say": "เซฟไว้ ก่อนเข้าครัวครั้งหน้านะครับ", "claims": [] }
+ ],
+ "claims": [
+  { "id": "c1", "text": "The irritant is part of the onion's chemical defence", "cite": "Silvaroli 2017, ACS Chem Biol", "doi": "10.1021/acschembio.7b00336", "pmid": "28708375", "species": "onion", "evidence": "Abstract: the pathway is part of the chemical warfare against microbes and animals; this defense mechanism involves formation of a volatile lachrymatory factor.", "status": "supported" },
+  { "id": "c2", "text": "Cell damage releases alliinase held in the vacuole, which then meets its precursor", "cite": "Cho 2024, Front Plant Sci", "doi": "10.3389/fpls.2024.1488553", "pmid": "39722878", "species": "onion", "evidence": "Abstract: produced upon cell damage by vacuole-localized alliinase releasing. It also reports cytosolic alliinases working in intact cells.", "changed": "First draft said the enzyme is kept apart from its precursor. Too absolute: part of the alliinase is already in the cytosol. Now ส่วนหนึ่ง (some of it).", "status": "supported" },
+  { "id": "c3", "text": "A second enzyme, LFS, turns the product into the volatile compound that irritates eyes", "cite": "Imai 2002, Nature", "doi": "10.1038/419685a", "pmid": "12384686", "species": "onion", "evidence": "Title: an onion enzyme that makes the eyes water. Silvaroli 2017 full text: alliinase provides the sulfenic acid substrate for LFS, which yields the lachrymatory factor.", "status": "supported" },
+  { "id": "c4", "text": "Irritating the eye surface activates corneal nerves, which make the lacrimal gland secrete", "cite": "Zoukhri 2006, Exp Eye Res", "doi": "10.1016/j.exer.2005.10.018", "pmid": "16309672", "species": "human and mouse", "evidence": "Abstract: stimuli to the ocular surface activate afferent sensory nerves in the cornea and conjunctiva; this activates efferent nerves in the lacrimal gland to stimulate secretion.", "status": "supported" },
+  { "id": "c5", "text": "Sharper, slower cuts throw out fewer droplets", "cite": "Wu 2025, PNAS", "doi": "10.1073/pnas.2512779122", "pmid": "41056001", "species": "onion", "evidence": "Abstract: faster or blunter blades significantly increase both the number and energy of ejected droplets.", "changed": "First draft said a sharp knife stops the tears. The study measured droplets, not tears, so the line now talks about ละออง (droplets).", "status": "supported" }
+ ],
+ "cover": { "at": 1.6, "title": "หั่นหัวหอม|ทำไมน้ำตาไหล?", "top": 1230 },
+ "caption": "🧅 หั่นหัวหอมทีไร ทำไมน้ำตาไหลทุกที?\n\nน้ำตานี้ไม่ได้มาจากความเศร้า แต่มาจากเอนไซม์สองตัวในหัวหอม 😭\n\n📌 ในคลิปนี้\n• เซลล์แตก เอนไซม์จากแวคิวโอลเจอกับสารตั้งต้น\n• เอนไซม์ LFS เปลี่ยนมันเป็นสารระเหยที่ทำให้แสบตา\n• มีดคมและหั่นช้า ละอองกระเด็นน้อยกว่า\n\n📚 อ้างอิง\n1. Imai S, et al. Nature. 2002;419:685. doi:10.1038/419685a\n2. Silvaroli JA, et al. ACS Chem Biol. 2017;12(9):2296-304. doi:10.1021/acschembio.7b00336\n3. Cho H, et al. Front Plant Sci. 2024;15:1488553. doi:10.3389/fpls.2024.1488553\n4. Zoukhri D. Exp Eye Res. 2006;82(5):885-98. doi:10.1016/j.exer.2005.10.018\n5. Wu Z, et al. PNAS. 2025;122(42):e2512779122. doi:10.1073/pnas.2512779122\n\nใครมีเคล็ดลับหั่นหัวหอมบ้าง? คอมเมนต์บอกกันหน่อย 👇\n\n#ชีววิทยา #หัวหอม #วิทยาศาสตร์ #สาระความรู้ #ScienceReels"
+}
